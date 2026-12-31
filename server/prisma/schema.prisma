@@ -1,0 +1,174 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum FolderKind {
+  ROOT
+  DEPARTMENT
+  SEMESTER
+  SUBJECT
+  FOLDER
+  TRACK
+  TOPIC
+  COMPANY
+}
+
+enum ItemKind {
+  FILE
+  LINK
+  CODE
+  NOTE
+}
+
+enum NoteType {
+  GENERAL
+  FORMULA
+  CHEATSHEET
+  QA
+  STEP
+}
+
+enum FileStatus {
+  PENDING
+  READY
+}
+
+enum AccountStatus {
+  ACTIVE
+  BLOCKED
+  INACTIVE
+}
+
+model User {
+  username     String?       @unique
+  passwordHash String?
+  isOwner      Boolean       @default(dbgenerated("false"))
+  status       AccountStatus @default(dbgenerated("'ACTIVE'::\"AccountStatus\""))
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  googleSub    String?       @unique
+  email        String?       @unique
+  name         String
+  role         Role          @default(dbgenerated("'STUDENT'::\"Role\""))
+  createdAt    DateTime      @default(dbgenerated("CURRENT_TIMESTAMP")) @db.Timestamptz(3)
+  audit        AuditLog[]
+  sessions     Session[]
+  saved        SavedItem[]
+
+  @@index([createdAt(sort: Desc), id], map: "user_directory")
+}
+
+model Session {
+  tokenHash String   @id
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  userId    String   @db.Uuid
+  expiresAt DateTime @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@index([userId])
+}
+
+model Folder {
+  id        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  parentId  String?    @db.Uuid
+  kind      FolderKind
+  name      String
+  slug      String
+  tips      String? // company "Resources & Tips"
+  position  Int        @default(0)
+  createdAt DateTime   @default(now()) @db.Timestamptz(3)
+  parent    Folder?    @relation("Tree", fields: [parentId], references: [id], onDelete: Restrict)
+  children  Folder[]   @relation("Tree")
+  items     Item[]
+
+  @@unique([parentId, slug])
+  @@index([parentId, position, id])
+}
+
+model Item {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  folderId      String      @db.Uuid
+  kind          ItemKind
+  title         String
+  description   String      @default("")
+  category      String?
+  topic         String?
+  source        String // author or origin
+  url           String? // LINK
+  requiresLogin Boolean     @default(false) // API sets true for Drive links
+  body          String? // CODE, NOTE
+  language      String? // CODE
+  noteType      NoteType?
+  fileId        String?     @unique @db.Uuid
+  downloads     Int         @default(0)
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime    @default(now()) @updatedAt @db.Timestamptz(3)
+  folder        Folder      @relation(fields: [folderId], references: [id], onDelete: Restrict)
+  file          StoredFile? @relation(fields: [fileId], references: [id], onDelete: Restrict)
+  saved         SavedItem[]
+
+  @@index([folderId, createdAt])
+}
+
+model FileContent {
+  fileId String     @id @db.Uuid
+  bytes  Bytes
+  file   StoredFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+}
+
+model StoredFile {
+  content      FileContent?
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key          String       @unique
+  originalName String
+  extension    String
+  sizeBytes    Int
+  status       FileStatus   @default(PENDING)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  item         Item?
+}
+
+model SavedItem {
+  userId    String   @db.Uuid
+  itemId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([userId, itemId])
+  @@index([itemId])
+  @@index([userId, createdAt])
+}
+
+model ContactMessage {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  email     String
+  message   String
+  delivered Boolean  @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt(sort: Desc), id], map: "contact_inbox")
+}
+
+model AuditLog {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String?  @db.Uuid
+  actor     User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  targetId  String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, createdAt])
+}

@@ -1,0 +1,25 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+*.sqlite*
+*.db
+*.dump
+*.sql.gz
+*.key
+*.p12
+*.zip
+*.7z
+*.rar
+.vercel/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+/doc and zip/
+/client/tests/screens/
+/client/src/assets/catalog.json
