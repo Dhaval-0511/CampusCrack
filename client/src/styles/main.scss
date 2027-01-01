@@ -1,4 +1,4 @@
-﻿@use "tokens" as t;
+@use "tokens" as t;
 @use "bootstrap";
 @font-face {
   font-family: Jakarta;
@@ -950,7 +950,7 @@ button:disabled {
   color: var(--ink);
 }
 .tiles:has(.category) {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 .category {
   gap: 14px;
@@ -1094,32 +1094,15 @@ dialog .notice:not(:empty) {
 }
 
 @media (min-width: 911px) {
-  .tiles:has(.category) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .tile.category {
+    padding-inline: clamp(10px, 1.1vw, 17px);
+    font-size: clamp(14px, 1.1vw, 15px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
     animation: none !important;
-  }
-}
-.developer-card {
-  justify-items: center;
-  align-content: center;
-  text-align: center;
-  gap: 18px;
-  padding: clamp(24px, 4vw, 40px);
-  img {
-    width: min(100%, 288px);
-    height: auto;
-    aspect-ratio: 1;
-    border-radius: 24px;
-    box-shadow: 0 12px 28px rgba(35, 20, 89, 0.14);
-    border: 4px solid white;
-  }
-  h3 {
-    font-size: clamp(1.25rem, 2vw, 1.6rem);
   }
 }
 .registration {

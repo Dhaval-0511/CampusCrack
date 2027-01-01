@@ -408,3 +408,59 @@
     animation: none !important;
   }
 }
+
+
+// Keep both auth views the same height while space permits. Let the card
+// grow for validation messages, large text and very short viewports.
+@media (min-width: 761px) and (max-height: 822px) {
+  .entry-screen {
+    --outer: clamp(6px, 25svh - 179px, 26px);
+    --space: clamp(6px, 20svh - 142px, 22px);
+    padding-block: var(--outer);
+  }
+  .entry-nav {
+    margin-bottom: var(--space);
+  }
+  .entry-foot {
+    margin-top: var(--space);
+  }
+  .entry-card {
+    // Reserve the brand row and footer, including fractional line heights.
+    min-height: min(664px, 100svh - 63px - 2 * (var(--outer) + var(--space)));
+  }
+  .entry-side {
+    padding-block: clamp(6px, 25svh - 155px, 26px);
+  }
+  .signup-fields {
+    gap: clamp(6px, 12svh - 73px, 14px);
+  }
+}
+
+@media (min-width: 761px) and (max-height: 695px), (min-width: 761px) and (max-width: 900px) and (max-height: 740px) {
+  .signup-fields {
+    label {
+      margin-bottom: 4px;
+    }
+    input {
+      height: 43px;
+    }
+  }
+}
+
+@media (max-width: 760px) and (max-height: 890px) {
+  .entry-screen {
+    padding-block: clamp(6px, 20svh - 155px, 22px);
+  }
+  .entry-nav {
+    margin-bottom: 9px;
+  }
+  .entry-foot {
+    margin-top: 9px;
+  }
+  .entry-side {
+    padding-block: clamp(7px, 10svh - 67px, 14px);
+  }
+  .signup-fields {
+    gap: clamp(6px, 10svh - 68px, 13px);
+  }
+}
