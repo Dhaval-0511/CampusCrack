@@ -110,6 +110,8 @@ function App({ db, refresh }: { db: Catalog; refresh: () => Promise<void> }) {
         ) : (
           <AuthPage register={page === "register" || page === "signup"} />
         )
+      ) : page === "contact" ? (
+        <Contact />
       ) : (
         <Shell>
           <main>
@@ -119,8 +121,6 @@ function App({ db, refresh }: { db: Catalog; refresh: () => Promise<void> }) {
               <div className="wrap page stack">
                 {page === "user-management" || page === "messages" ? (
                   <Directory key={page} messages={page === "messages"} />
-                ) : page === "contact" ? (
-                  <Contact />
                 ) : page === "privacy" || page === "copyright" ? (
                   <Policy privacy={page === "privacy"} />
                 ) : (
