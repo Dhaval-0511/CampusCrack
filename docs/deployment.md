@@ -64,9 +64,10 @@ Import the same repository as a [Vercel monorepo project](https://vercel.com/doc
 | Install command | `npm ci` |
 | Build command | `npm run build` |
 | Output directory | `dist` |
+| `RENDER_API_ORIGIN` | Your Render service HTTPS origin ending in `.onrender.com`, without a path |
 | `VITE_CONTACT_EMAIL` | Optional public contact address |
 
-The [static configuration](../client/vercel.json) forwards API requests to `https://campuscrack-f92z.onrender.com` using an [external rewrite](https://vercel.com/docs/rewrites) before the React fallback. No API environment variable is required in Vercel. Treat all VITE-prefixed values as public. Preview builds use the same target. For forks or staging, change the destination to your own backend before deploying.
+Set the API origin in Vercel for Production and redeploy after changes. [Routing middleware](../client/middleware.js) reads this server-side value for API requests. A missing or invalid value returns HTTP 503. Use a separate staging service for previews. Keep production deployment access restricted to trusted maintainers. The API enforces session and role checks independently.
 
 ## 3. Connect and verify
 

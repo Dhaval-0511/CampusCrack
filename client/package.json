@@ -9,6 +9,7 @@
     "test": "node tests/browser.cjs"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.10",
     "bootstrap": "^5.3.9",
     "lucide-react": "^0.545.0",
     "react": "^19.2.0",
